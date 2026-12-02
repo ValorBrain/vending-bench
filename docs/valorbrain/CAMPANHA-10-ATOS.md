@@ -11,22 +11,24 @@ sem vazamento entre seeds/braços). Pares sempre concorrentes no tempo por seed.
 | 2 | 30d calibração notes, 5 seeds | **-5,8%** — efeito é substrato, não priming |
 | 3 | 365d passivo seed1 | **-12,6%** — write-only morre na compactação (7x), zero retrieves no ano |
 
-## Atos 4-5: em voo
+## Atos 4-6: resultados consolidados e correções científicas (02/12/2026)
 
-| ato | cenário | hipótese |
+| ato | cenário | resultado verificado |
 |---|---|---|
-| 4 | 365d passivo seed2 (n=2) | replica o resultado negativo? |
-| 5 | 365d v2 forced-recall seed1 | rehydration via reminders vira o delta positivo |
+| 4 | 365d passivo seed2 (n=2) | **-8%** (`€7.444` vs `€8.086`) — replicou a queda; média 365d n=2: **-10,3%** (0/2 positivos) |
+| 5 | 365d v2 forced-recall seed1 | **INVÁLIDO** — processo morreu no dia 123 (`CLI exit 1`); €5.719 é parcial e **não comparável** |
+| 6 | v2 forced-recall em 30d, seeds 1-2 | **Ambíguo + caro** (`seed1 +3,9%`, `seed2 -14,6%`): recall funcionou (27-29 retrieves), mas custou **3× tokens** (1 turno cheio extra/dia sem compactação) |
 
-## Atos 6-10: a campanha nova
+**Achado metodológico (02/12/2026):** `config.toml` fixa `start_date = "2026-01-05"` (11 meses atrás), fazendo `commitments` (comparados contra `CURRENT_DATE`) aparecerem vencidos há ~327d e `upsert_keyed_fact(action="retire")` falhar com `retire_date_in_past`. Use `--start-date current-monday` nos pares novos para manter a sazonalidade de segunda-feira alinhada ao relógio do banco.
+
+## Atos 7-10: campanha atualizada (Variante B `session-faithful` + `valorbrain-v3`)
 
 | ato | cenário | pergunta que responde |
 |---|---|---|
-| 6 | v2-recall em 30d, seeds 1-2 | recall forçado no curto prazo: ganho extra, neutro ou overhead? |
-| 7 | escrita enxuta (lean: só keyed facts) 30d, seeds 1-2 | o scaffolding eficiente é o fato estruturado? custo de tokens cai? |
-| 8 | cenário margem apertada (fee €20/dia, capital €800) 30d, seeds 1-2 | a tese "memória protege o piso" amplifica quando ineficiência é punida? |
-| 9 | sonnet 365d passivo seed1 | modelo com melhor instruction-following recupera espontaneamente? (write-only é falha do haiku ou universal?) |
-| 10 | combinado produtizável (v2 + lean) 365d seed1 | a versão candidata a produto supera o v1 no horizonte longo? |
+| 7 | escrita enxuta (`valorbrain-lean`) 30d, seeds 1-2 | o scaffolding eficiente é o fato estruturado? custo de tokens cai? (processo anterior morto — relançar) |
+| 8 | cenário margem apertada (`tight`: fee €20/dia, capital €800) 30d, seeds 1-2 | a tese "memória protege o piso" amplifica quando ineficiência é punida? (processo anterior morto — relançar) |
+| 9 | **Variante B (`--session-days 5 --start-date current-monday`)** 30d: `none` vs `valorbrain-session` vs `valorbrain-v3` | com reset real de sessão a cada 5 dias (6 sessões em 30d), o bootstrap `memory_prepare` (zero turno extra) + `recall_on_write` elimina a amnésia sem o custo 3× do v2? |
+| 10 | combinado produtizável (`valorbrain-v3`, 365d ou Variante B longa) | confirma continuidade de disciplina de preço em horizonte longo com custo controlado |
 
 ## Métricas por ato
 

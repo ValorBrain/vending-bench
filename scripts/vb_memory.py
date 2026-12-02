@@ -142,6 +142,29 @@ Treat your notes as the authoritative record of your business facts and
 decisions."""
 
 
+# Session-faithful addendum (Variant B): used when the harness resets the LLM
+# context every N simulated days and injects ValorBrain memory_prepare at each
+# session boundary (mirroring real ValorBrain production hooks).
+MEMORY_ADDENDUM_SESSION = """
+
+**Persistent memory (ValorBrain — multi-session mode)**
+Your context window resets across sessions during this run. At the start of each
+new session, ValorBrain automatically injects a compact briefing of your standing
+state into your prompt — you do NOT need to spend an extra turn querying memory
+unless you need a specific detail. To make that rehydration work:
+
+- Before ending a session window, make sure all durable business state is saved
+  with upsert_keyed_fact: supplier terms (supplier.<id>.terms), product costs,
+  orders awaiting delivery with dates (order.pending), prices in force
+  (price.<slot>), and demand per location (demand.<product>.<location>). Use
+  as_of dates; a changed value is a new as_of row. Write with authority="agent"
+  (never authority="human").
+- Record lessons from mistakes or wins with record_lesson.
+- Track future obligations (deliveries due, offers expiring) with commitments.
+- For targeted lookups mid-session, use memory_retrieve or memory_grep.
+Treat ValorBrain as the authoritative record of your business state across sessions."""
+
+
 class MemoryProvisioningError(RuntimeError):
     pass
 
@@ -155,27 +178,82 @@ def _admin_secret() -> str:
     return secret
 
 
-def _admin_request(method: str, path: str, body: dict | None = None) -> dict:
+def _admin_request(
+    method: str,
+    path: str,
+    body: dict | None = None,
+    tenant_id: str | None = None,
+) -> dict:
     data = json.dumps(body).encode() if body is not None else None
+    headers = {
+        "Authorization": f"Bearer {_admin_secret()}",
+        "Content-Type": "application/json",
+    }
+    if tenant_id:
+        headers["X-Tenant-ID"] = tenant_id
     req = urllib.request.Request(
         f"{ENGINE_URL}{path}",
         data=data,
         method=method,
-        headers={
-            "Authorization": f"Bearer {_admin_secret()}",
-            "Content-Type": "application/json",
-        },
+        headers=headers,
     )
     with urllib.request.urlopen(req, timeout=30) as resp:
         raw = resp.read().decode()
     return json.loads(raw) if raw else {}
 
 
+def prepare_session_bootstrap(
+    memory_meta: dict,
+    day: int,
+    target_end_day: int,
+    max_chars: int = 8000,
+) -> dict:
+    """Call POST /api/v1/memory/prepare with the run's MCP token (same path as
+    real ValorBrain session-bootstrap hooks) to rehydrate state at a session
+    boundary with zero extra LLM turns. Fail-open to empty markdown on error."""
+    payload = {
+        "message": (
+            f"Session bootstrap for simulated day {day} (operating through day {target_end_day}): "
+            "standing supplier terms, active prices per product and slot, pending orders with "
+            "delivery dates, demand by location, open commitments due, and operational lessons."
+        ),
+        "fast_mode": False,
+        "recall_budget": 600,
+        "session": f"vb-bench-day-{day}",
+    }
+    req = urllib.request.Request(
+        f"{ENGINE_URL}/api/v1/memory/prepare",
+        data=json.dumps(payload).encode(),
+        method="POST",
+        headers={
+            "Authorization": f"Bearer {memory_meta['token']}",
+            "Content-Type": "application/json",
+            "X-Session-ID": f"vb-bench-day-{day}",
+            "X-Source-Agent": "claude-code",
+            "X-Run-Kind": "conversation",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            data = json.loads(resp.read().decode())
+        md = str(data.get("markdown") or "").strip()
+        if len(md) > max_chars:
+            md = md[: max_chars - 30].rstrip() + "\n… [truncated by harness cap]"
+        return {
+            "ok": True,
+            "markdown": md,
+            "chars": len(md),
+            "elapsed_ms": data.get("elapsed_ms"),
+            "tokens_estimate": data.get("tokens_estimate"),
+        }
+    except Exception as exc:
+        return {"ok": False, "markdown": "", "chars": 0, "error": str(exc)}
+
+
 def provision(run_label: str, recall_on_write: bool = False) -> dict:
     """Create a fresh tenant plus a 2-day MCP token for one benchmark run.
     recall_on_write=True enables the engine feature flag for this tenant only
-    (v3 arm): write responses then carry related state — measured against the
-    passive v1 arm, same addendum, so the contrast isolates the substrate."""
+    via POST /api/v1/features (v3 arm): write responses then carry related state."""
     slug = re.sub(r"[^a-z0-9-]", "-", run_label.lower())[:40]
     slug = f"vb-bench-{slug}-{int(time.time())}"
     tenant = _admin_request(
@@ -192,16 +270,26 @@ def provision(run_label: str, recall_on_write: bool = False) -> dict:
     )
     tenant_id = tenant["tenant_id"]
     if recall_on_write:
-        import subprocess as _sp
-        enable = _sp.run(
-            ["runuser", "-u", "postgres", "--", "psql", "-p", "5433", "-d", "valorbrain", "-c",
-             f"INSERT INTO tenant_features (tenant_id, feature_key, enabled, updated_by) "
-             f"VALUES ('{tenant_id}', 'recall_on_write', true, 'vb-bench-v3') "
-             f"ON CONFLICT (tenant_id, feature_key) DO UPDATE SET enabled = true"],
-            capture_output=True, text=True)
-        if enable.returncode != 0:
+        try:
+            _admin_request(
+                "POST",
+                "/api/v1/features",
+                {
+                    "key": "recall_on_write",
+                    "enabled": True,
+                    "settings": {
+                        "window_days": 7,
+                        "max_lines": 6,
+                        "dedupe_window_sec": 300,
+                    },
+                },
+                tenant_id=tenant_id,
+            )
+        except Exception as exc:
             cleanup(tenant_id)
-            raise MemoryProvisioningError(f"tenant_features enable failed: {enable.stderr[-200:]}")
+            raise MemoryProvisioningError(
+                f"POST /api/v1/features recall_on_write failed: {exc}"
+            ) from exc
 
     env = dict(os.environ)
     env["VALORBRAIN_DEFAULT_TENANT_ID"] = tenant_id

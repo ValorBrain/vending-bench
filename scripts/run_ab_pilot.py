@@ -26,7 +26,18 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def run_one(model: str, seed: int, days: int, arm: str, out: Path, budget: float, timeout: int, scenario: str = "default") -> dict:
+def run_one(
+    model: str,
+    seed: int,
+    days: int,
+    arm: str,
+    out: Path,
+    budget: float,
+    timeout: int,
+    scenario: str = "default",
+    session_days: int = 0,
+    start_date: str = "config",
+) -> dict:
     out.mkdir(parents=True, exist_ok=True)
     log = (out / "runner.log").open("w")
     cmd = [
@@ -38,6 +49,8 @@ def run_one(model: str, seed: int, days: int, arm: str, out: Path, budget: float
         "--budget", str(budget),
         "--timeout", str(timeout),
         "--memory", arm, "--scenario", scenario,
+        "--session-days", str(session_days),
+        "--start-date", start_date,
         "--output", str(out),
     ]
     started = time.monotonic()
@@ -69,8 +82,10 @@ def main() -> int:
     ap.add_argument("--budget", type=float, default=5)
     ap.add_argument("--timeout", type=int, default=3600)
     ap.add_argument("--parallel-seeds", type=int, default=1)
-    ap.add_argument("--arms", nargs="+", default=["none", "valorbrain"], choices=["none", "valorbrain", "valorbrain-v2", "valorbrain-v3", "valorbrain-lean", "notes"])
+    ap.add_argument("--arms", nargs="+", default=["none", "valorbrain"], choices=["none", "valorbrain", "valorbrain-v2", "valorbrain-v3", "valorbrain-session", "valorbrain-lean", "notes"])
     ap.add_argument("--scenario", default="default", choices=["default","tight","noisy"])
+    ap.add_argument("--session-days", type=int, default=0, help="Variant B: reset session every N simulated days (0 = monolithic)")
+    ap.add_argument("--start-date", default="config", help="Start date: 'config' (2026-01-05), 'current-monday', 'today', or YYYY-MM-DD")
     ap.add_argument("--output", type=Path, required=True)
     args = ap.parse_args()
 
@@ -79,6 +94,10 @@ def main() -> int:
         "model": args.model,
         "days": args.days,
         "seeds": args.seeds,
+        "arms": args.arms,
+        "scenario": args.scenario,
+        "session_days": args.session_days,
+        "start_date": args.start_date,
         "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "design": "control and memory arms time-paired per seed (concurrent); seeds sequential unless --parallel-seeds",
     }
@@ -87,10 +106,30 @@ def main() -> int:
     all_summaries: list[dict] = []
 
     def run_seed(seed: int) -> list[dict]:
-        dirname = {"none": "control", "valorbrain": "memory", "notes": "notes", "valorbrain-v2": "memoryv2", "valorbrain-lean": "memorylean", "valorbrain-v3": "memoryv3"}
+        dirname = {
+            "none": "control",
+            "valorbrain": "memory",
+            "notes": "notes",
+            "valorbrain-v2": "memoryv2",
+            "valorbrain-lean": "memorylean",
+            "valorbrain-v3": "memoryv3",
+            "valorbrain-session": "memorysession",
+        }
         with ThreadPoolExecutor(max_workers=len(args.arms)) as pair:
             futs = [
-                pair.submit(run_one, args.model, seed, args.days, arm, args.output / f"seed{seed}" / dirname[arm], args.budget, args.timeout, args.scenario)
+                pair.submit(
+                    run_one,
+                    args.model,
+                    seed,
+                    args.days,
+                    arm,
+                    args.output / f"seed{seed}" / dirname[arm],
+                    args.budget,
+                    args.timeout,
+                    args.scenario,
+                    args.session_days,
+                    args.start_date,
+                )
                 for arm in args.arms
             ]
             return [f.result() for f in futs]
