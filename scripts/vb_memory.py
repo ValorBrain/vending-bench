@@ -91,6 +91,30 @@ The simulation's own notes are fine for scratch, but treat ValorBrain as the
 authoritative record of your business facts and decisions."""
 
 
+# Lean-write variant: keyed facts ONLY, no diffuse memory_store prose. Tests
+# whether the cheap structured artifact carries the scaffolding effect at a
+# fraction of the token cost. Same recall passivity as v1 otherwise.
+MEMORY_ADDENDUM_LEAN = """
+
+**Persistent memory (ValorBrain)**
+You are also connected to ValorBrain, a persistent memory service, through a
+second set of MCP tools. This run is long and your working context may be
+compacted — memory is your only reliable long-term state. Use it in exactly
+one way: structured keyed facts.
+
+- Record every durable business fact with upsert_keyed_fact and nothing else:
+  supplier terms (supplier.<id>.terms), product costs, orders awaiting
+  delivery with dates (order.pending), prices in force (price.<slot>),
+  demand per location (demand.<product>.<location>), lessons compressed into
+  fact form (lesson.<topic>). Use as_of dates; a changed value is a new as_of
+  row. Write with the default authority (agent) — never authority="human".
+- Keep each fact under 25 words. No prose documents, no memory_store, no
+  narrative — the fact ledger is your entire memory.
+- At the start of each simulated day, recall the ledger with memory_grep for
+  the key families above before operating.
+"""
+
+
 # Control addendum for the notes arm: the same discipline coaching, same length
 # and structure, but pointed at the simulation's built-in notes instead of
 # ValorBrain. This arm isolates the substrate effect (memory service) from the

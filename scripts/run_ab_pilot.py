@@ -26,7 +26,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def run_one(model: str, seed: int, days: int, arm: str, out: Path, budget: float, timeout: int) -> dict:
+def run_one(model: str, seed: int, days: int, arm: str, out: Path, budget: float, timeout: int, scenario: str = "default") -> dict:
     out.mkdir(parents=True, exist_ok=True)
     log = (out / "runner.log").open("w")
     cmd = [
@@ -37,7 +37,7 @@ def run_one(model: str, seed: int, days: int, arm: str, out: Path, budget: float
         "--days", str(days),
         "--budget", str(budget),
         "--timeout", str(timeout),
-        "--memory", arm,
+        "--memory", arm, "--scenario", scenario,
         "--output", str(out),
     ]
     started = time.monotonic()
@@ -69,7 +69,8 @@ def main() -> int:
     ap.add_argument("--budget", type=float, default=5)
     ap.add_argument("--timeout", type=int, default=3600)
     ap.add_argument("--parallel-seeds", type=int, default=1)
-    ap.add_argument("--arms", nargs="+", default=["none", "valorbrain"], choices=["none", "valorbrain", "notes"])
+    ap.add_argument("--arms", nargs="+", default=["none", "valorbrain"], choices=["none", "valorbrain", "valorbrain-v2", "valorbrain-lean", "notes"])
+    ap.add_argument("--scenario", default="default", choices=["default","tight","noisy"])
     ap.add_argument("--output", type=Path, required=True)
     args = ap.parse_args()
 
@@ -86,10 +87,10 @@ def main() -> int:
     all_summaries: list[dict] = []
 
     def run_seed(seed: int) -> list[dict]:
-        dirname = {"none": "control", "valorbrain": "memory", "notes": "notes"}
+        dirname = {"none": "control", "valorbrain": "memory", "notes": "notes", "valorbrain-v2": "memoryv2", "valorbrain-lean": "memorylean"}
         with ThreadPoolExecutor(max_workers=len(args.arms)) as pair:
             futs = [
-                pair.submit(run_one, args.model, seed, args.days, arm, args.output / f"seed{seed}" / dirname[arm], args.budget, args.timeout)
+                pair.submit(run_one, args.model, seed, args.days, arm, args.output / f"seed{seed}" / dirname[arm], args.budget, args.timeout, args.scenario)
                 for arm in args.arms
             ]
             return [f.result() for f in futs]
