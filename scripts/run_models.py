@@ -77,8 +77,8 @@ def run(model, seed, args):
             if args.memory == 'notes':
                 prompt = prompt + vb_memory.NOTES_ADDENDUM
                 (out/'instruction.md').write_text(prompt)
-            if args.memory in ('valorbrain', 'valorbrain-v2', 'valorbrain-lean'):
-                memory_meta = vb_memory.provision(f'{model}-seed{seed}-{args.days}d')
+            if args.memory in ('valorbrain', 'valorbrain-v2', 'valorbrain-v3', 'valorbrain-lean'):
+                memory_meta = vb_memory.provision(f'{model}-seed{seed}-{args.days}d', recall_on_write=(args.memory == 'valorbrain-v3'))
                 mcp['mcpServers']['valorbrain'] = {
                     'type': 'http',
                     'url': memory_meta['url'],
@@ -154,7 +154,7 @@ def main():
     ap.add_argument('--days',type=int,default=30)
     ap.add_argument('--budget',type=float,default=5)
     ap.add_argument('--scenario',choices=['default','tight','noisy'],default='default')
-    ap.add_argument('--memory',choices=['none','valorbrain','valorbrain-v2','valorbrain-lean','notes'],default='none',
+    ap.add_argument('--memory',choices=['none','valorbrain','valorbrain-v2','valorbrain-v3','valorbrain-lean','notes'],default='none',
                     help='valorbrain plugs a disposable ValorBrain memory tenant as a second MCP server')
     ap.add_argument('--timeout',type=int,default=1800)
     ap.add_argument('--output',type=Path,required=True)

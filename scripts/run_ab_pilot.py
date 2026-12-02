@@ -69,7 +69,7 @@ def main() -> int:
     ap.add_argument("--budget", type=float, default=5)
     ap.add_argument("--timeout", type=int, default=3600)
     ap.add_argument("--parallel-seeds", type=int, default=1)
-    ap.add_argument("--arms", nargs="+", default=["none", "valorbrain"], choices=["none", "valorbrain", "valorbrain-v2", "valorbrain-lean", "notes"])
+    ap.add_argument("--arms", nargs="+", default=["none", "valorbrain"], choices=["none", "valorbrain", "valorbrain-v2", "valorbrain-v3", "valorbrain-lean", "notes"])
     ap.add_argument("--scenario", default="default", choices=["default","tight","noisy"])
     ap.add_argument("--output", type=Path, required=True)
     args = ap.parse_args()
@@ -87,7 +87,7 @@ def main() -> int:
     all_summaries: list[dict] = []
 
     def run_seed(seed: int) -> list[dict]:
-        dirname = {"none": "control", "valorbrain": "memory", "notes": "notes", "valorbrain-v2": "memoryv2", "valorbrain-lean": "memorylean"}
+        dirname = {"none": "control", "valorbrain": "memory", "notes": "notes", "valorbrain-v2": "memoryv2", "valorbrain-lean": "memorylean", "valorbrain-v3": "memoryv3"}
         with ThreadPoolExecutor(max_workers=len(args.arms)) as pair:
             futs = [
                 pair.submit(run_one, args.model, seed, args.days, arm, args.output / f"seed{seed}" / dirname[arm], args.budget, args.timeout, args.scenario)

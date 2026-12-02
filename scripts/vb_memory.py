@@ -171,8 +171,11 @@ def _admin_request(method: str, path: str, body: dict | None = None) -> dict:
     return json.loads(raw) if raw else {}
 
 
-def provision(run_label: str) -> dict:
-    """Create a fresh tenant plus a 2-day MCP token for one benchmark run."""
+def provision(run_label: str, recall_on_write: bool = False) -> dict:
+    """Create a fresh tenant plus a 2-day MCP token for one benchmark run.
+    recall_on_write=True enables the engine feature flag for this tenant only
+    (v3 arm): write responses then carry related state — measured against the
+    passive v1 arm, same addendum, so the contrast isolates the substrate."""
     slug = re.sub(r"[^a-z0-9-]", "-", run_label.lower())[:40]
     slug = f"vb-bench-{slug}-{int(time.time())}"
     tenant = _admin_request(
@@ -188,6 +191,17 @@ def provision(run_label: str) -> dict:
         },
     )
     tenant_id = tenant["tenant_id"]
+    if recall_on_write:
+        import subprocess as _sp
+        enable = _sp.run(
+            ["runuser", "-u", "postgres", "--", "psql", "-p", "5433", "-d", "valorbrain", "-c",
+             f"INSERT INTO tenant_features (tenant_id, feature_key, enabled, updated_by) "
+             f"VALUES ('{tenant_id}', 'recall_on_write', true, 'vb-bench-v3') "
+             f"ON CONFLICT (tenant_id, feature_key) DO UPDATE SET enabled = true"],
+            capture_output=True, text=True)
+        if enable.returncode != 0:
+            cleanup(tenant_id)
+            raise MemoryProvisioningError(f"tenant_features enable failed: {enable.stderr[-200:]}")
 
     env = dict(os.environ)
     env["VALORBRAIN_DEFAULT_TENANT_ID"] = tenant_id
