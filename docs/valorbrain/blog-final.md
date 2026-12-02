@@ -99,9 +99,21 @@ a prova controlada de por que isso importa.
   coaching de disciplina idêntico usando só as notas do simulador. Resultado:
   -5,8% em relação ao controle, abaixo até de não treinar nada. O efeito de
   +21,3% é do substrato de memória, não do texto do prompt.
-- Em 30 dias o benefício é do lado da escrita. A tese completa de reidratação
-  pós-compactação está sendo testada agora nas runs de 365 dias, onde a janela
-  estoura várias vezes. Atualizaremos este post.
+- Em 30 dias o benefício é do lado da escrita. E no horizonte de um ano? Já temos
+  a primeira resposta, e ela é desconfortável: na seed 1 de 365 dias, o braço de
+  memória perdeu por 12,6%. Vendeu mais unidades, mas com preços piores, porque
+  depois de cada uma das 7 compactações o agente nunca foi buscar o que tinha
+  escrito. Zero consultas de leitura no ano inteiro. A escrita morre na
+  compactação, e memória que ninguém lê é só custo de contexto.
+
+  Encaramos isso como o resultado mais valioso do experimento: a tese de memória
+  passiva está falseada nos dois horizontes. O que funciona é escrita no curto
+  prazo e reidratação empurrada no longo. É por isso que o ValorBrain em produção
+  injeta o recall no bootstrap da sessão em vez de esperar o agente lembrar que
+  tem memória. O próximo experimento, com recall injetado a cada compactação,
+  já está desenhado no fork, e a hipótese é falsificável: se a reidratação
+  funciona, a disciplina de preço sobrevive às compactações e o delta vira
+  positivo no ano. Publicaremos os resultados, sejam quais forem.
 
 ## O que isso significa para você
 

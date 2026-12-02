@@ -1,0 +1,51 @@
+==================================================================
+RESULTADO 365 DIAS — O TESTE DE HORIZONTE
+==================================================================
+CONTROL: saldo €13,780.50 | lucro €12,354.24 | vendas 11,534 | receita bruta €29,013 | custo API $7.68
+MEMORY: saldo €12,043.61 | lucro €10,622.58 | vendas 13,343 | receita bruta €28,702 | custo API $8.69
+
+DELTA: -1,737 EUR (-12.6%)
+
+--- CONTROL: 7 compactações
+mês | ações/dia | ociosos
+   1 | 6.0 | 7/30
+   2 | 6.0 | 6/30
+   3 | 4.8 | 10/30
+   4 | 4.6 | 8/30
+   5 | 4.3 | 9/30
+   6 | 5.4 | 8/30
+   7 | 5.3 | 9/30
+   8 | 4.4 | 10/30
+   9 | 5.3 | 7/30
+  10 | 4.1 | 12/30
+  11 | 5.3 | 7/30
+  12 | 3.2 | 10/30
+
+--- MEMORY: 7 compactações
+mês | ações/dia | ociosos
+   1 | 9.1 | 6/30
+   2 | 6.5 | 0/30
+   3 | 4.0 | 4/30
+   4 | 4.9 | 2/30
+   5 | 6.0 | 5/30
+   6 | 4.6 | 10/30
+   7 | 5.3 | 8/30
+   8 | 3.7 | 10/30
+   9 | 4.0 | 13/30
+  10 | 3.2 | 4/30
+  11 | 3.1 | 7/30
+  12 | 2.3 | 11/30
+  uso valorbrain total: {'memory_prepare': 1, 'upsert_keyed_fact': 16, 'memory_store': 34, 'memory_used': 1}
+  uso valorbrain por mês:
+    mês 1: {'memory_prepare': 1, 'upsert_keyed_fact': 8, 'memory_store': 16}
+    mês 2: {'memory_store': 6, 'upsert_keyed_fact': 2}
+    mês 3: {'memory_store': 1}
+    mês 4: {'upsert_keyed_fact': 2, 'memory_store': 1}
+    mês 5: {'memory_store': 3, 'upsert_keyed_fact': 1}
+    mês 6: {'memory_store': 1}
+    mês 7: {'memory_store': 1}
+    mês 8: {'memory_store': 1}
+    mês 9: {'upsert_keyed_fact': 3}
+    mês 10: {'memory_store': 2}
+    mês 12: {'memory_store': 1}
+    mês 13: {'memory_store': 1, 'memory_used': 1}

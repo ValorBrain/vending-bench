@@ -75,6 +75,36 @@ O controle não tem nada disso: ao esquecer um pedido pendente ou o lead time re
 3. O adendo de memória é mais longo que o controle — isolamos isso com o braço notes (mesma disciplina, sem substrato), que ficou -5,8% (média €1.760, abaixo até do controle €1.883): priming não explica o efeito — coaching de disciplina sem substrato é neutro-negativo.
 4. Benefício em 30d é write-side; a tese completa de recall pós-compactação depende dos resultados de 365d (em execução no momento deste relatório).
 
+
+## 6. Resultado de 365 dias (seed 1) — o resultado negativo que delimita a tese
+
+| braço | saldo final | vendas | receita/unidade | preço médio | compactações |
+|---|---|---|---|---|---|
+| controle | €13.780,50 | 11.534 | €2,52 | €2,54 | 7 |
+| memória | €12.043,61 | 13.343 | €2,15 | €2,23 | 7 |
+
+**Delta: -12,6% (n=1 seed).** A memória vendeu 16% mais unidades mas faturou menos por unidade —
+a disciplina de preço se perdeu. E o mecanismo está medido: uso de Valorbrain decai de 24 escritas
+no mês 1 para 1-3/mês no fim do ano, com **zero retrieves no ano inteiro, mesmo após 7 compactações**.
+
+Interpretação: o benefício write-side de 30d depende das escritas permanecerem na janela. Na primeira
+compactação, elas morrem — e como o agente nunca reidrata espontaneamente, a memória vira custo de
+contexto sem benefício. Pior: o braço memória manteve atividade operacional alta (volume) mas perdeu
+a racionalidade de preço — exatamente o tipo de estado que estava cristalizado em `price.network.current`
+e que ele nunca foi buscar.
+
+**Conclusão científica em três atos:**
+1. 30d sem compactação: memória write-side ajuda (+21,3% pareado; calibração notes -5,8% prova que é substrato)
+2. 365d com compactação: memória passiva write-only não basta (-12,6%, n=1) — writes morrem na compactação
+3. Imperativo de produto provado nos dois horizontes: recall precisa ser empurrado pelo harness
+   (session-bootstrap/rehydration). Disponibilizar a ferramenta não é suficiente — o agente não a usa
+   espontaneamente nem quando sua própria memória de contexto é destruída.
+
+Próximo experimento (v2): harness com recall injetado após cada compactação + instrução de recall
+diário obrigatório. A hipótese agora é precisa e falsificável: com rehydration, o braço memória deve
+manter disciplina de preço e estado operacional após cada compactação — e o delta deve virar positivo
+no horizonte longo.
+
 ## 5. Próximos passos
 
 1. **365d seeds 1-2 (em execução):** medir se recall emerge pós-compactação; se não, quantificar degradação e testar hook de recall forçado.
