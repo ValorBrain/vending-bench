@@ -74,7 +74,7 @@ depois de esquecer. Não foi o que aconteceu. Em todas as runs de 30 dias,
 os agentes usaram as ferramentas de leitura **zero vezes** na segunda metade
 da simulação. Eles escrevem fatos e lições o tempo todo; não voltam para ler.
 
-E ainda assim ganham +27,8%. Por quê? Porque em 30 dias o contexto ainda cabe
+E ainda assim ganham +21,3% em média pareada. Por quê? Porque em 30 dias o contexto ainda cabe
 na janela — o retrieval seria redundante. O benefício vem do **ato de escrever**:
 cristalizar "bakker entrega dia 23" ou "lead times cresceram para 7-11 dias,
 pedir grande e cedo" transforma observação difusa em compromisso operacional.
@@ -93,9 +93,9 @@ nos dar a prova controlada de por que isso importa.
   proprietário. Não reivindicamos posição em leaderboard nenhum.
 - O adendo de instrução pode ter efeito de priming — por isso rodamos um
   terceiro braço com coaching equivalente sobre as notas do simulador.
-  Resultado: o braço notes ficou **-4,8%** em relação ao controle nas seeds
-pareadas — coaching de disciplina sem substrato não ajuda (se algo, atrapalha).
-O efeito de +27,8% do braço de memória nas mesmas seeds é do substrato.
+  Resultado: o braço notes ficou **-5,8%** em relação ao controle nas seeds
+pareadas (média €1.760 — abaixo até do controle sem coaching algum) — coaching de disciplina sem substrato não ajuda (se algo, atrapalha).
+O efeito de +21,3% do braço de memória nas mesmas seeds é do substrato.
 
 ## O que isso significa para você
 

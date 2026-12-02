@@ -13,10 +13,10 @@
 | 2 | €1.550 | €2.536 | **+63,6%** | €1.759 | +13,5% |
 | 3 | €1.556 | €2.232 | **+43,5%** | €1.306 | -16,0% |
 | 4 | €2.011 | €1.965 | -2,3% | €2.063 | +2,6% |
-| 5 | €2.189 | €2.081 | -4,9% | (em execução) | — |
-| **média** | **€1.883** | **€2.212** | **+17,5%** | €1.708 (n=4) | **-4,8%** |
+| 5 | €2.189 | €2.081 | -4,9% | €1.969 | -10,0% |
+| **média** | **€1.883** | **€2.212** | **+17,5%** | €1.760 (n=5) | **-5,8%** |
 
-- **Delta pareado médio (seeds comuns, n=4): memória +27,8% vs notas -4,8%.** O efeito não é priming de instrução — é o substrato de memória.
+- **Delta pareado médio (n=5 seeds): memória +21,3% vs notas -5,8%.** Nas 4 seeds iniciais: memória +27,8% vs notas -4,8%. O efeito não é priming de instrução — é o substrato de memória.
 - **Piso (min): controle €1.550 → memória €1.965 (+27%).** O padrão dominante é *tail rescue*: memória salva as runs fracas.
 - **Sonnet, 3 seeds:** controle €2.759 → memória €3.090 (**+12,0%** médio pareado +14,0%). Efeito replicado em modelo maior.
 - **Régua externa:** baseline público Prosus para o mesmo Haiku no mesmo ambiente: €1.750,94. Nosso controle reproduziu a faixa (€1.883 médio); memória a €2.212 está **+26% acima do baseline publicado**.
@@ -53,7 +53,7 @@ O controle não tem nada disso: ao esquecer um pedido pendente ou o lead time re
 
 1. n=5 seeds pareadas (n=4 para calibração notes): indicativo forte, não verdade estatística. Teste de sinal: 3/5 positivos não rejeita nulo a 5%; a magnitude e a assimetria do piso é que são o sinal.
 2. Benchmark comunitário open-book (não é o Vending-Bench 2 proprietário da Andon). Não reivindicamos posição em leaderboard. A Epoch AI apontou falhas de validade no VB2; tratamos este como ambiente controlado de horizonte longo, não como medida de "inteligência de vendas".
-3. O adendo de memória é mais longo que o controle — isolamos isso com o braço notes (mesma disciplina, sem substrato), que ficou -4,8%: priming não explica o efeito.
+3. O adendo de memória é mais longo que o controle — isolamos isso com o braço notes (mesma disciplina, sem substrato), que ficou -5,8% (média €1.760, abaixo até do controle €1.883): priming não explica o efeito — coaching de disciplina sem substrato é neutro-negativo.
 4. Benefício em 30d é write-side; a tese completa de recall pós-compactação depende dos resultados de 365d (em execução no momento deste relatório).
 
 ## 5. Próximos passos
