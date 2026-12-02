@@ -81,7 +81,7 @@ def run(model, seed, args):
                 (out/'instruction.md').write_text(prompt)
             allowed = ['mcp__vending'] + (['mcp__valorbrain'] if memory_meta else [])
             cmd = ['claude','-p','Operate the business until the simulation ends.',
-                   '--model',model,'--output-format','json','--restricted',
+                   '--model',model,'--output-format','stream-json','--verbose','--restricted',
                    '--tools','','--strict-mcp-config','--mcp-config',json.dumps(mcp),
                    '--allowedTools',*allowed,'--system-prompt',prompt,
                    '--max-budget-usd',str(args.budget), '--no-session-persistence']
@@ -90,11 +90,24 @@ def run(model, seed, args):
                 'claude_version':subprocess.check_output(['claude','--version'],text=True).strip()},indent=2))
             # Empty cwd avoids repository instructions and access to source files.
             proc = subprocess.run(cmd,cwd=temp,env=env,capture_output=True,text=True,timeout=args.timeout)
-            (out/'model-output.json').write_text(proc.stdout)
+            # stream-json emits one event per line; the terminal type=result
+            # event carries the same payload --output-format json would print.
+            # The full stream stays in model-stream.jsonl for failure analysis.
+            (out/'model-stream.jsonl').write_text(proc.stdout)
             (out/'model-stderr.txt').write_text(proc.stderr)
             if proc.returncode: error = f'CLI exit {proc.returncode}'
-            try: result = json.loads(proc.stdout)
-            except ValueError: error = error or 'No model JSON output'
+            result_event = None
+            for line in reversed(proc.stdout.splitlines()):
+                line = line.strip()
+                if not line: continue
+                try: event = json.loads(line)
+                except ValueError: continue
+                if event.get('type') == 'result':
+                    result_event = event; break
+            if result_event is not None:
+                (out/'model-output.json').write_text(json.dumps(result_event))
+                result = result_event
+            else: error = error or 'No result event in stream-json output'
         except subprocess.TimeoutExpired as exc:
             error = 'Wall-clock timeout'
             raw = exc.stdout or b''
