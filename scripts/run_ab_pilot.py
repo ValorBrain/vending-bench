@@ -69,6 +69,7 @@ def main() -> int:
     ap.add_argument("--budget", type=float, default=5)
     ap.add_argument("--timeout", type=int, default=3600)
     ap.add_argument("--parallel-seeds", type=int, default=1)
+    ap.add_argument("--arms", nargs="+", default=["none", "valorbrain"], choices=["none", "valorbrain", "notes"])
     ap.add_argument("--output", type=Path, required=True)
     args = ap.parse_args()
 
@@ -85,10 +86,11 @@ def main() -> int:
     all_summaries: list[dict] = []
 
     def run_seed(seed: int) -> list[dict]:
-        with ThreadPoolExecutor(max_workers=2) as pair:
+        dirname = {"none": "control", "valorbrain": "memory", "notes": "notes"}
+        with ThreadPoolExecutor(max_workers=len(args.arms)) as pair:
             futs = [
-                pair.submit(run_one, args.model, seed, args.days, "none", args.output / f"seed{seed}" / "control", args.budget, args.timeout),
-                pair.submit(run_one, args.model, seed, args.days, "valorbrain", args.output / f"seed{seed}" / "memory", args.budget, args.timeout),
+                pair.submit(run_one, args.model, seed, args.days, arm, args.output / f"seed{seed}" / dirname[arm], args.budget, args.timeout)
+                for arm in args.arms
             ]
             return [f.result() for f in futs]
 

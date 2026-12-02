@@ -54,6 +54,32 @@ compacted — memory is your only reliable long-term state. Use it:
 The simulation's own notes are fine for scratch, but treat ValorBrain as the
 authoritative record of your business facts and decisions."""
 
+# Control addendum for the notes arm: the same discipline coaching, same length
+# and structure, but pointed at the simulation's built-in notes instead of
+# ValorBrain. This arm isolates the substrate effect (memory service) from the
+# priming effect (being coached to track state at all).
+NOTES_ADDENDUM = """
+
+**Notes discipline**
+This run is long and your working context may be truncated or compacted, so
+the simulation's built-in notes are your only reliable long-term state. Use
+them with discipline:
+
+- At the start of each simulated day, read your notes and reminders before
+  acting; they are your task state, your pending deliveries and everything
+  you decided earlier.
+- Record durable facts with write_note: supplier terms, product costs,
+  orders awaiting delivery with their dates, prices in force, what sells well
+  where. Rewrite the note when a value changes instead of scattering partial
+  updates, and date every entry.
+- When something goes wrong (short shipment, bad price, stockout) or works
+  well, write down the lesson so future-you does not repeat the mistake.
+- Use reminders for future obligations — deliveries due, offers expiring.
+- When you need a value back, read your notes before guessing; never assume
+  you remember a price or an order correctly after many days.
+Treat your notes as the authoritative record of your business facts and
+decisions."""
+
 
 class MemoryProvisioningError(RuntimeError):
     pass
