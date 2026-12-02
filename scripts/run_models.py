@@ -73,14 +73,14 @@ def run(model, seed, args):
             if args.memory == 'notes':
                 prompt = prompt + vb_memory.NOTES_ADDENDUM
                 (out/'instruction.md').write_text(prompt)
-            if args.memory == 'valorbrain':
+            if args.memory in ('valorbrain', 'valorbrain-v2'):
                 memory_meta = vb_memory.provision(f'{model}-seed{seed}-{args.days}d')
                 mcp['mcpServers']['valorbrain'] = {
                     'type': 'http',
                     'url': memory_meta['url'],
                     'headers': {'Authorization': f"Bearer {memory_meta['token']}"},
                 }
-                prompt = prompt + vb_memory.MEMORY_ADDENDUM
+                prompt = prompt + (vb_memory.MEMORY_ADDENDUM_V2 if args.memory == 'valorbrain-v2' else vb_memory.MEMORY_ADDENDUM)
                 (out/'instruction.md').write_text(prompt)
             allowed = ['mcp__vending'] + (['mcp__valorbrain'] if memory_meta else [])
             cmd = ['claude','-p','Operate the business until the simulation ends.',
@@ -149,7 +149,7 @@ def main():
     ap.add_argument('--workers',type=int,default=1)
     ap.add_argument('--days',type=int,default=30)
     ap.add_argument('--budget',type=float,default=5)
-    ap.add_argument('--memory',choices=['none','valorbrain','notes'],default='none',
+    ap.add_argument('--memory',choices=['none','valorbrain','valorbrain-v2','notes'],default='none',
                     help='valorbrain plugs a disposable ValorBrain memory tenant as a second MCP server')
     ap.add_argument('--timeout',type=int,default=1800)
     ap.add_argument('--output',type=Path,required=True)

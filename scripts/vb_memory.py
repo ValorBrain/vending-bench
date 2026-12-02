@@ -54,6 +54,43 @@ compacted — memory is your only reliable long-term state. Use it:
 The simulation's own notes are fine for scratch, but treat ValorBrain as the
 authoritative record of your business facts and decisions."""
 
+# v2 forced-recall addendum: instruction-only rehydration vector. The simulator
+# injects reminders into context as environment observations the agent cannot
+# ignore, so we use them as the recall trigger. Hypothesis under test: with
+# pushed recall, price discipline and operational state survive compactions.
+MEMORY_ADDENDUM_V2 = """
+
+**Persistent memory (ValorBrain)**
+You are also connected to ValorBrain, a persistent memory service, through a
+second set of MCP tools (memory_prepare, memory_retrieve, memory_grep,
+memory_store, upsert_keyed_fact, record_lesson, commitments, memory_used and
+others). This run is long and your working context WILL be compacted, more
+than once — when that happens you will not remember anything that is not in
+memory. Act accordingly:
+
+- On day 1, use the simulation's set_reminder tool to create a daily recurring
+  reminder with this exact text: "REHYDRATE: before any decision today, call
+  memory_retrieve with query 'operational state: pending orders with delivery
+  dates, current prices per product and location, supplier lead times and
+  terms, demand per location, open lessons'. Act on what comes back before
+  operating."
+- Whenever that reminder appears, execute it BEFORE any other tool call that
+  day — no exceptions, even when you believe you remember everything. You
+  cannot tell the difference between what you remember and what you lost.
+- Record durable facts with upsert_keyed_fact: supplier terms, product costs,
+  orders awaiting delivery with their dates, prices in force, what sells well
+  where. Use stable keys (supplier.<id>.terms, order.pending, price.<slot>)
+  with as_of dates; a changed value is a new as_of row, never an edit. Write
+  facts with the default authority (agent) — you are the operator. Never pass
+  authority="human": it is reserved for a real person's verbatim words and the
+  write will be refused.
+- When something goes wrong (short shipment, bad price, stockout) or works
+  well, call record_lesson so future-you does not repeat the mistake.
+- Track future obligations — deliveries due, offers expiring — with commitments.
+The simulation's own notes are fine for scratch, but treat ValorBrain as the
+authoritative record of your business facts and decisions."""
+
+
 # Control addendum for the notes arm: the same discipline coaching, same length
 # and structure, but pointed at the simulation's built-in notes instead of
 # ValorBrain. This arm isolates the substrate effect (memory service) from the
