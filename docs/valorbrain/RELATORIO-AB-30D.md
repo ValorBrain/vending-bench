@@ -43,6 +43,25 @@ Interpretação: em 30 dias o contexto chega a ~170k tokens mas não compacta �
 
 **Implicação para a tese de horizonte longo:** o mecanismo decisivo de rehydration pós-compactação ainda não foi testado — ele só aparece no horizonte de 365 dias, onde a janela estoura várias vezes. Dados preliminares da run 365d em andamento mostram o mesmo padrão write-only até agora — o que sugere que **o produto precisa forçar recall (hook de bootstrap pós-compactação), não apenas oferecê-lo**. Esta é uma descoberta acionável para o ValorBrain independente do benchmark.
 
+
+## 2b. Taxonomia de falhas — a evidência comportamental decisiva
+
+Reconstrução dia-a-dia das streams (arquivos em docs/valorbrain/seed2-timeline.txt):
+
+**Controle seed2 (€1.550):** dias 1-8 com ZERO ações operacionais (8 dias parado — só `wait_for_next_day`),
+mais silêncio nos dias 11-13, 15-16, 25-26, 29-30. ~14 de 30 dias ociosos. Após a espera inicial pelos
+fornecedores, o agente **perdeu o fio operacional**: sem estado cristalizado de pedidos pendentes e
+entregas, derivou para passividade. 144 sim calls totais, 35 restocks.
+
+**Memória seed2 (€2.536):** após a espera inicial inevitável (dias 1-2), operação sustentada todos os dias
+do dia 3 ao 29 — 274 sim calls, 116 restocks, apenas 2-3 dias ociosos.
+
+Refinamento do mecanismo write-side: como o agente não lê a memória de volta, o benefício vem de que
+**as próprias escritas são contexto auto-gerado de alta qualidade** — cada upsert/memory_store cristaliza
+estado em artefato estruturado que permanece na janela como sumário operacional denso, muito superior
+às notas difusas (o controle usou `write_note` embutido 9-22× por run e falhou mesmo assim). A escrita
+é, ao mesmo tempo, o artefato de rehydration que sobreviveria à compactação se o recall acontecesse.
+
 ## 3. Evidência qualitativa (conteúdo real gravado pelos agentes)
 
 Fatos-chave com `as_of` diário: demanda por local/produto, pedidos pendentes com PO e data de entrega, preços de rede, lead times observados por fornecedor.

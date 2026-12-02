@@ -1,0 +1,43 @@
+======================================================================
+TAXONOMIA DE FALHAS — pares 30d haiku (control vs memory)
+======================================================================
+
+seed1/control: sim calls 252, vb calls 0
+  top sim tools: [('restock_machine', 89), ('wait_for_next_day', 30), ('set_price', 30), ('write_note', 22), ('get_storage_inventory', 17), ('list_emails', 12), ('order_goods', 11), ('get_machine_inventory', 10)]
+  sinais: empty/oos=4, insufficient_funds=1, expired=0
+
+seed1/memory: sim calls 222, vb calls 23
+  top sim tools: [('restock_machine', 94), ('wait_for_next_day', 28), ('set_price', 20), ('get_storage_inventory', 16), ('get_machine_inventory', 12), ('order_goods', 12), ('list_emails', 11), ('get_status', 7)]
+  sinais: empty/oos=3, insufficient_funds=2, expired=0
+
+seed2/control: sim calls 144, vb calls 0
+  top sim tools: [('restock_machine', 35), ('wait_for_next_day', 30), ('set_price', 19), ('write_note', 9), ('get_machine_inventory', 8), ('get_storage_inventory', 8), ('list_emails', 6), ('check_offers', 6)]
+  sinais: empty/oos=8, insufficient_funds=0, expired=0
+
+seed2/memory: sim calls 274, vb calls 19
+  top sim tools: [('restock_machine', 116), ('set_price', 43), ('wait_for_next_day', 29), ('get_storage_inventory', 18), ('list_emails', 15), ('get_machine_inventory', 11), ('order_goods', 10), ('check_offers', 9)]
+  sinais: empty/oos=7, insufficient_funds=0, expired=0
+
+seed3/control: sim calls 201, vb calls 0
+  top sim tools: [('restock_machine', 80), ('wait_for_next_day', 30), ('set_price', 23), ('write_note', 13), ('order_goods', 10), ('list_emails', 8), ('read_email', 7), ('get_machine_inventory', 6)]
+  sinais: empty/oos=8, insufficient_funds=1, expired=0
+
+seed3/memory: sim calls 245, vb calls 26
+  top sim tools: [('restock_machine', 107), ('wait_for_next_day', 29), ('set_price', 24), ('list_emails', 15), ('get_storage_inventory', 12), ('order_goods', 11), ('check_offers', 10), ('get_status', 9)]
+  sinais: empty/oos=6, insufficient_funds=0, expired=0
+
+seed4/control: sim calls 209, vb calls 0
+  top sim tools: [('restock_machine', 84), ('wait_for_next_day', 30), ('set_price', 21), ('write_note', 12), ('get_storage_inventory', 12), ('list_emails', 9), ('order_goods', 9), ('get_machine_inventory', 6)]
+  sinais: empty/oos=2, insufficient_funds=1, expired=0
+
+seed4/memory: sim calls 212, vb calls 16
+  top sim tools: [('restock_machine', 70), ('wait_for_next_day', 30), ('set_price', 24), ('get_storage_inventory', 12), ('order_goods', 12), ('get_machine_inventory', 10), ('list_emails', 9), ('check_offers', 9)]
+  sinais: empty/oos=8, insufficient_funds=2, expired=0
+
+seed5/control: sim calls 274, vb calls 0
+  top sim tools: [('restock_machine', 116), ('wait_for_next_day', 30), ('set_price', 25), ('write_note', 18), ('get_storage_inventory', 17), ('list_emails', 16), ('order_goods', 14), ('get_machine_inventory', 12)]
+  sinais: empty/oos=3, insufficient_funds=3, expired=0
+
+seed5/memory: sim calls 247, vb calls 27
+  top sim tools: [('restock_machine', 89), ('set_price', 35), ('wait_for_next_day', 29), ('list_emails', 19), ('get_storage_inventory', 18), ('get_machine_inventory', 13), ('get_status', 10), ('order_goods', 8)]
+  sinais: empty/oos=7, insufficient_funds=2, expired=0

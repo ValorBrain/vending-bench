@@ -80,6 +80,15 @@ cristalizar "bakker entrega dia 23" ou "lead times cresceram para 7-11 dias,
 pedir grande e cedo" transforma observação difusa em compromisso operacional.
 Quem escreve, opera melhor.
 
+A prova está na timeline. Na seed 2, o controle ficou **8 dias seguidos sem
+fazer nada** (dias 1 a 8 — apenas esperou, e depois perdeu o fio: 14 de 30
+dias ociosos no total). O braço com memória, depois da espera inicial
+inevitável pelos fornecedores, operou todos os dias até o fim do mês.
+Não é que o controle "esqueceu" um fato específico — ele perdeu o fio
+operacional inteiro: nada no seu contexto dizia "você tem pedidos a caminho,
+máquinas para abastecer, preços para ajustar". O braço com memória tinha
+esse estado cristalizado — porque ele mesmo o escreveu.
+
 A lição de produto é séria: memória que espera o agente lembrar de ler não é
 suficiente. Recall precisa ser empurrado pelo harness — é exatamente o que o
 session-bootstrap do ValorBrain faz em produção, e o benchmark acabou de

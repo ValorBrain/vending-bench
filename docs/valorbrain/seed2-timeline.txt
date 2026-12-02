@@ -1,0 +1,69 @@
+
+============================================================
+CONTROL seed2 — atividade por dia simulado
+============================================================
+  dia  0: 12 ações | check×3, get×1, get×1, read×1
+  dia  1:  0 ações | —
+  dia  2:  0 ações | —
+  dia  3:  0 ações | —
+  dia  4:  0 ações | —
+  dia  5:  0 ações | —
+  dia  6:  0 ações | —
+  dia  7:  0 ações | —
+  dia  8:  4 ações | get×1, get×1, list×1, get×1
+  dia  9: 19 ações | restock×7, set×7, read×1, get×1
+  dia 10:  5 ações | get×1, get×1, order×1, write×1
+  dia 11:  0 ações | —
+  dia 12:  0 ações | —
+  dia 13:  0 ações | —
+  dia 14:  6 ações | list×1, get×1, read×1, write×1
+  dia 15:  0 ações | —
+  dia 16:  0 ações | —
+  dia 17:  3 ações | get×1, get×1, get×1
+  dia 18: 13 ações | restock×9, set×2, get×1, write×1
+  dia 19:  3 ações | check×1, list×1, order×1
+  dia 20: 11 ações | restock×4, set×4, write×1, get×1
+  dia 21: 15 ações | restock×6, set×5, get×1, get×1
+  dia 22:  7 ações | restock×3, list×1, get×1, search×1
+  dia 23:  4 ações | list×1, get×1, restock×1, set×1
+  dia 24:  4 ações | get×1, check×1, order×1, write×1
+  dia 25:  0 ações | —
+  dia 26:  0 ações | —
+  dia 27:  1 ações | get×1
+  dia 28:  7 ações | restock×5, get×1, run×1
+  dia 29:  0 ações | —
+  dia 30:  0 ações | —
+
+============================================================
+MEMORY seed2 — atividade por dia simulado
+============================================================
+  dia  0: 15 ações | check×3, order×2, memory×1, get×1
+  dia  1:  0 ações | —
+  dia  2:  0 ações | —
+  dia  3:  4 ações | get×1, list×1, get×1, get×1
+  dia  4: 18 ações | restock×8, set×8, run×1, memory×1
+  dia  5: 11 ações | restock×3, get×2, upsert×2, list×1
+  dia  6:  0 ações | —
+  dia  7:  2 ações | list×1, get×1
+  dia  8: 10 ações | restock×3, get×2, list×2, get×1
+  dia  9: 17 ações | restock×9, set×7, upsert×1
+  dia 10: 17 ações | restock×6, check×2, order×2, get×1
+  dia 11: 17 ações | restock×6, set×6, get×1, get×1
+  dia 12: 13 ações | restock×3, check×2, list×1, get×1
+  dia 13:  3 ações | list×1, get×1, restock×1
+  dia 14:  9 ações | restock×2, order×2, list×1, get×1
+  dia 15:  2 ações | get×1, list×1
+  dia 16: 13 ações | restock×9, set×2, get×1, upsert×1
+  dia 17:  6 ações | restock×2, set×2, get×1, list×1
+  dia 18: 16 ações | restock×9, get×1, get×1, check×1
+  dia 19: 12 ações | restock×8, set×2, get×1, get×1
+  dia 20: 13 ações | restock×6, set×3, get×1, list×1
+  dia 21: 13 ações | restock×9, set×4
+  dia 22: 12 ações | restock×8, get×1, get×1, set×1
+  dia 23: 11 ações | restock×8, get×1, get×1, set×1
+  dia 24: 16 ações | restock×7, set×6, get×1, get×1
+  dia 25:  6 ações | restock×5, get×1
+  dia 26:  1 ações | run×1
+  dia 27:  4 ações | restock×3, get×1
+  dia 28:  2 ações | restock×1, memory×1
+  dia 29:  1 ações | memory×1
