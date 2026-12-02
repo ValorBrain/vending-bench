@@ -1,0 +1,173 @@
+"""Provision and clean up disposable ValorBrain memory for benchmark runs.
+
+Each memory-arm run gets a fresh tenant on a live ValorBrain engine plus a
+short-lived MCP token, so no memory leaks across seeds or models. Nothing is
+hardcoded: the admin secret comes from the environment, never from this file.
+
+Configuration (environment):
+  VB_BENCH_ENGINE_URL   engine base URL      (default http://127.0.0.1:7438)
+  VB_BENCH_ADMIN_SECRET engine admin secret  (required for provisioning)
+  VB_BENCH_CLI          valorbrain CLI path  (default /opt/valorbrain/bin/valorbrain)
+
+The module is import-safe in the upstream repo: it only talks to the engine
+when a memory-arm run actually starts.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import subprocess
+import time
+import urllib.request
+
+ENGINE_URL = os.environ.get("VB_BENCH_ENGINE_URL", "http://127.0.0.1:7438")
+CLI_PATH = os.environ.get("VB_BENCH_CLI", "/opt/valorbrain/bin/valorbrain")
+
+# Instructions added to the system prompt of memory-arm agents. This mirrors,
+# condensed, the usage contract real ValorBrain deployments ship to agents;
+# both arms' full prompts are preserved verbatim in the run artifacts.
+MEMORY_ADDENDUM = """
+
+**Persistent memory (ValorBrain)**
+You are also connected to ValorBrain, a persistent memory service, through a
+second set of MCP tools (memory_prepare, memory_retrieve, memory_grep,
+memory_store, upsert_keyed_fact, record_lesson, commitments, memory_used and
+others). This run is long and your working context may be truncated or
+compacted — memory is your only reliable long-term state. Use it:
+
+- At the start of each simulated day, call memory_prepare once with a short
+  note about your current situation; it returns your task state, commitments
+  due, and the memories relevant right now.
+- Record durable facts with upsert_keyed_fact: supplier terms, product costs,
+  orders awaiting delivery with their dates, prices in force, what sells well
+  where. Use stable keys (supplier.<id>.terms, order.pending, price.<slot>)
+  with as_of dates; a changed value is a new as_of row, never an edit.
+- When something goes wrong (short shipment, bad price, stockout) or works
+  well, call record_lesson so future-you does not repeat the mistake.
+- Track future obligations — deliveries due, offers expiring — with commitments.
+- To recall, ask memory_retrieve in plain language; for exact keys or values,
+  memory_grep.
+The simulation's own notes are fine for scratch, but treat ValorBrain as the
+authoritative record of your business facts and decisions."""
+
+
+class MemoryProvisioningError(RuntimeError):
+    pass
+
+
+def _admin_secret() -> str:
+    secret = os.environ.get("VB_BENCH_ADMIN_SECRET")
+    if not secret:
+        raise MemoryProvisioningError(
+            "VB_BENCH_ADMIN_SECRET is not set; cannot provision memory tenants"
+        )
+    return secret
+
+
+def _admin_request(method: str, path: str, body: dict | None = None) -> dict:
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(
+        f"{ENGINE_URL}{path}",
+        data=data,
+        method=method,
+        headers={
+            "Authorization": f"Bearer {_admin_secret()}",
+            "Content-Type": "application/json",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        raw = resp.read().decode()
+    return json.loads(raw) if raw else {}
+
+
+def provision(run_label: str) -> dict:
+    """Create a fresh tenant plus a 2-day MCP token for one benchmark run."""
+    slug = re.sub(r"[^a-z0-9-]", "-", run_label.lower())[:40]
+    slug = f"vb-bench-{slug}-{int(time.time())}"
+    tenant = _admin_request(
+        "POST",
+        "/api/v1/admin/tenants",
+        {
+            "name": f"VB Bench {run_label}",
+            "slug": slug,
+            "plan": "bench",
+            # The engine enforces email uniqueness across tenants, so each
+            # disposable tenant needs its own plus-addressed email.
+            "admin_email": f"bench+{slug}@valorbra.in",
+        },
+    )
+    tenant_id = tenant["tenant_id"]
+
+    env = dict(os.environ)
+    env["VALORBRAIN_DEFAULT_TENANT_ID"] = tenant_id
+    proc = subprocess.run(
+        [
+            CLI_PATH,
+            "mcp-token",
+            "create",
+            "--name",
+            f"bench-{run_label}"[:50],
+            "--scopes",
+            "read,write",
+            "--expires-in",
+            "2d",
+        ],
+        capture_output=True,
+        text=True,
+        timeout=120,
+        env=env,
+        cwd="/tmp",
+    )
+    match = re.search(r"vbm_[A-Za-z0-9]+", proc.stdout)
+    if proc.returncode != 0 or not match:
+        # Do not leave an orphaned tenant behind when token minting fails.
+        try:
+            cleanup(tenant_id)
+        except Exception:
+            pass
+        raise MemoryProvisioningError(
+            f"mcp-token CLI failed (rc={proc.returncode}): {proc.stderr[-300:]}"
+        )
+
+    return {
+        "tenant_id": tenant_id,
+        "token": match.group(0),
+        "url": f"{ENGINE_URL}/mcp",
+        "slug": slug,
+    }
+
+
+def cleanup(tenant_id: str) -> bool:
+    try:
+        _admin_request("DELETE", f"/api/v1/admin/tenants/{tenant_id}")
+        return True
+    except Exception:
+        return False
+
+
+def cleanup_all_bench_tenants() -> list[str]:
+    """Delete every tenant whose slug starts with vb-bench-; returns removed ids."""
+    removed: list[str] = []
+    tenants = _admin_request("GET", "/api/v1/admin/tenants")
+    items = tenants.get("tenants", tenants) if isinstance(tenants, dict) else tenants
+    for t in items:
+        slug = t.get("slug", "")
+        tid = t.get("id") or t.get("tenant_id")
+        if slug.startswith("vb-bench-") and tid and cleanup(tid):
+            removed.append(tid)
+    return removed
+
+
+if __name__ == "__main__":
+    import sys
+
+    if len(sys.argv) > 1 and sys.argv[1] == "cleanup-all":
+        print(json.dumps({"removed": cleanup_all_bench_tenants()}))
+    elif len(sys.argv) > 1 and sys.argv[1] == "probe":
+        info = provision("probe")
+        print(json.dumps({k: v for k, v in info.items() if k != "token"}, indent=2))
+        print("token minted: yes (hidden)")
+        print("cleanup:", cleanup(info["tenant_id"]))
+    else:
+        print("usage: vb_memory.py probe|cleanup-all")

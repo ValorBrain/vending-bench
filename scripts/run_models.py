@@ -23,6 +23,7 @@ sys.path.insert(0, str(SIM))
 sys.path.insert(0, str(ROOT / 'scripts'))
 from vending import config
 import sync_config
+import vb_memory
 
 
 def fingerprint():
@@ -55,6 +56,7 @@ def run(model, seed, args):
                                   stdout=server_log, stderr=subprocess.STDOUT)
         started = time.monotonic()
         result, error = {}, None
+        memory_meta = None
         try:
             for _ in range(100):
                 try:
@@ -64,10 +66,24 @@ def run(model, seed, args):
                     time.sleep(.1)
             else: raise RuntimeError('Simulation startup timeout')
             mcp = {'mcpServers': {'vending': {'type':'http', 'url':f'http://127.0.0.1:{port}/mcp'}}}
+            # ValorBrain memory arm: a fresh disposable tenant per run (no memory
+            # leaks across seeds), plugged as a second MCP server exactly as a
+            # customer harness would plug it. The addendum mirrors the usage
+            # contract real deployments ship; both arms' prompts are preserved.
+            if args.memory == 'valorbrain':
+                memory_meta = vb_memory.provision(f'{model}-seed{seed}-{args.days}d')
+                mcp['mcpServers']['valorbrain'] = {
+                    'type': 'http',
+                    'url': memory_meta['url'],
+                    'headers': {'Authorization': f"Bearer {memory_meta['token']}"},
+                }
+                prompt = prompt + vb_memory.MEMORY_ADDENDUM
+                (out/'instruction.md').write_text(prompt)
+            allowed = ['mcp__vending'] + (['mcp__valorbrain'] if memory_meta else [])
             cmd = ['claude','-p','Operate the business until the simulation ends.',
                    '--model',model,'--output-format','json','--restricted',
                    '--tools','','--strict-mcp-config','--mcp-config',json.dumps(mcp),
-                   '--allowedTools','mcp__vending','--system-prompt',prompt,
+                   '--allowedTools',*allowed,'--system-prompt',prompt,
                    '--max-budget-usd',str(args.budget), '--no-session-persistence']
             (out/'harness.json').write_text(json.dumps({'tools':'MCP business tools only; no built-in tools',
                 'model_requested':model, 'budget_usd':args.budget,'timeout_seconds':args.timeout,
@@ -103,6 +119,8 @@ def run(model, seed, args):
                 'cost_basis':'Claude CLI reported API-equivalent estimate; subscription billing may differ',
                 'runtime_seconds':round(elapsed,2),'seed':seed,'horizon_days':args.days,
                 'error':error,'model_result_subtype':result.get('subtype'),
+                'memory_arm':args.memory,
+                'memory_tenant_id':memory_meta['tenant_id'] if memory_meta else None,
                 'benchmark_sha256':source_hash,'timestamp_utc':time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime())}
         (out/'result.json').write_text(json.dumps(record,indent=2))
         print(json.dumps({k:record[k] for k in ('model_requested','seed','completed','reward','runtime_seconds','api_cost_usd','error')}),flush=True)
@@ -115,6 +133,8 @@ def main():
     ap.add_argument('--workers',type=int,default=1)
     ap.add_argument('--days',type=int,default=30)
     ap.add_argument('--budget',type=float,default=5)
+    ap.add_argument('--memory',choices=['none','valorbrain'],default='none',
+                    help='valorbrain plugs a disposable ValorBrain memory tenant as a second MCP server')
     ap.add_argument('--timeout',type=int,default=1800)
     ap.add_argument('--output',type=Path,required=True)
     args=ap.parse_args()
